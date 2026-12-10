@@ -38,19 +38,25 @@ function configToText(list) {
 
 /** PC에서 만든 설정 링크(#setup=...)로 들어오면 계좌 목록을 저장한다. 주소창 #뒤 값은 서버로 전송되지 않는다. */
 function importSetupFromHash() {
-  const m = location.hash.match(/^#setup=([A-Za-z0-9_-]+)$/);
-  if (!m) return false;
-  try {
-    const b64 = m[1].replace(/-/g, '+').replace(/_/g, '/');
-    const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
-    const list = JSON.parse(new TextDecoder().decode(bytes));
-    const clean = list
-      .filter((a) => a && typeof a.alias === 'string' && /^[^\s|@#]{1,40}$/.test(a.alias))
-      .map((a) => ({ alias: a.alias, layout: a.layout === 'foreign' ? 'foreign' : 'domestic' }));
-    if (clean.length) saveConfig(clean);
-  } catch { /* 잘못된 링크는 무시 */ }
+  if (!location.hash.startsWith('#setup')) return null;
+  const m = location.hash.match(/^#setup=([A-Za-z0-9_-]+)/);
+  let notice = '설정 링크를 읽지 못했어요 (링크가 잘렸을 수 있음). 오른쪽 위 "계좌 설정"에 목록을 붙여넣어 주세요.';
+  if (m) {
+    try {
+      const b64 = m[1].replace(/-/g, '+').replace(/_/g, '/');
+      const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+      const list = JSON.parse(new TextDecoder().decode(bytes));
+      const clean = list
+        .filter((a) => a && typeof a.alias === 'string' && /^[^\s|@#]{1,40}$/.test(a.alias))
+        .map((a) => ({ alias: a.alias, layout: a.layout === 'foreign' ? 'foreign' : 'domestic' }));
+      if (clean.length) {
+        saveConfig(clean);
+        notice = `계좌 ${clean.length}개를 저장했어요.`;
+      }
+    } catch { /* 아래 안내 문구로 처리 */ }
+  }
   history.replaceState(null, '', location.pathname);
-  return true;
+  return notice;
 }
 
 // ---------- OCR ----------
@@ -322,8 +328,8 @@ function render() {
 // ---------- 시작 ----------
 
 function init() {
-  importSetupFromHash();
-  state.config = loadConfig();
+  const setupNotice = importSetupFromHash();
+  state.config = state.config.length ? state.config : loadConfig();
 
   $('#file-input').addEventListener('change', (e) => {
     addImages($('#sel-account').value, e.target.files);
@@ -342,6 +348,10 @@ function init() {
     render();
   });
   render();
+  if (setupNotice) {
+    setProgress(setupNotice);
+    if (!state.config.length) $('#setup-needed p').textContent = setupNotice;
+  }
 }
 
 init();
