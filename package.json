@@ -1,0 +1,16 @@
+{
+  "name": "balance-capture",
+  "version": "1.0.0",
+  "private": true,
+  "description": "증권 앱 잔고 캡처를 폰 안에서 글자 인식해 종목·수량·금액만 텔레그램으로 보내는 웹앱",
+  "type": "module",
+  "scripts": {
+    "vendor": "node tools/vendor.mjs"
+  },
+  "devDependencies": {
+    "tesseract.js": "5.1.1",
+    "tesseract.js-core": "5.1.1",
+    "@tesseract.js-data/kor": "1.0.0",
+    "@tesseract.js-data/eng": "1.0.0"
+  }
+}

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- 보안: 이 페이지는 자기 서버의 파일만 불러오고, 외부 어디로도 데이터를 보낼 수 없다(connect-src 'self').
+       캡처 이미지는 폰 안에서만 처리된다. -->
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self'; img-src 'self' blob: data:; style-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#111418">
+  <title>잔고 캡처</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon-192.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="bar">
+    <h1>잔고 캡처</h1>
+    <button id="btn-settings" class="ghost" type="button">계좌 설정</button>
+  </header>
+
+  <main>
+    <section id="setup-needed" class="card" hidden>
+      <h2>처음 한 번 설정이 필요해요</h2>
+      <p>PC에서 받은 <b>설정 링크</b>를 이 폰에서 한 번 열면 계좌 목록이 저장됩니다.
+        또는 오른쪽 위 <b>계좌 설정</b>에서 직접 입력할 수 있어요.</p>
+    </section>
+
+    <section id="add" class="card" hidden>
+      <h2>계좌 추가</h2>
+      <label class="field">계좌
+        <select id="sel-account"></select>
+      </label>
+      <label class="btn primary file">
+        캡처 선택 (여러 장 가능)
+        <input id="file-input" type="file" accept="image/*" multiple>
+      </label>
+      <p id="progress" class="muted" aria-live="polite"></p>
+    </section>
+
+    <div id="accounts"></div>
+
+    <section id="send" class="card" hidden>
+      <h2>보낼 내용</h2>
+      <p class="muted">아래 글자만 전송됩니다. 이미지·계좌번호는 보내지 않아요.</p>
+      <div id="send-parts"></div>
+      <button id="btn-reset" class="ghost" type="button">모두 지우기</button>
+    </section>
+
+    <section id="settings" class="card" hidden>
+      <h2>계좌 설정</h2>
+      <p class="muted">한 줄에 하나씩 <code>별칭 국내</code> 또는 <code>별칭 해외</code>. 이 폰에만 저장됩니다.</p>
+      <textarea id="settings-text" rows="10" spellcheck="false"></textarea>
+      <div class="row">
+        <button id="btn-settings-save" class="primary" type="button">저장</button>
+        <button id="btn-settings-close" class="ghost" type="button">닫기</button>
+      </div>
+    </section>
+  </main>
+
+  <template id="tpl-account">
+    <section class="card account">
+      <div class="acc-head">
+        <h2 class="acc-alias"></h2>
+        <button class="ghost acc-remove" type="button">삭제</button>
+      </div>
+      <p class="muted acc-meta"></p>
+      <div class="table-wrap"><table class="rows"></table></div>
+      <label class="field">예수금(현금, 원) — 매수·매도했으면 입력
+        <input class="acc-cash" type="text" inputmode="numeric" placeholder="변동 없으면 비워 두기">
+      </label>
+      <label class="btn ghost file">
+        캡처 더 추가
+        <input class="acc-more" type="file" accept="image/*" multiple>
+      </label>
+    </section>
+  </template>
+
+  <script src="vendor/tesseract.min.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
